@@ -1,8 +1,1 @@
-{
-  "network": {
-    "port": 8333
-  },
-  "rpc": {
-    "rpcport": 8332
-  }
-}
+{"network":{"port":18339},"rpc":{"rpcport":18333}}

@@ -69,7 +69,7 @@ class Presets extends Component {
     }
 
     const data = mix(clone(this.props.defaults), clone(presets[preset] || {}));
-    this.props.onChange(preset, data);
+    this.props.onChange(preset, data, presets[preset] || {});
   };
 
   render () {
