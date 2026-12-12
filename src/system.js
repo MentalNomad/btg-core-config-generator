@@ -34,9 +34,7 @@ export function localPath (platform) {
 export function basePath (platform) {
   if (platform === 'Windows') {
     return joinPath([
-      '%UserProfile%',
-      'AppData',
-      'Roaming',
+      '%APPDATA%',
       'BitcoinGold'
     ], platform);
   }

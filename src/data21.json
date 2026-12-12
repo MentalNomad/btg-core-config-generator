@@ -34,21 +34,6 @@
         "Signet [signet]"
       ]
     },
-    "testnet": {
-      "name": "Testnet 3",
-      "description": "Use the BTG test network. Equivalent to -chain=test.",
-      "default": 0
-    },
-    "regtest": {
-      "name": "Regtest",
-      "description": "Run this node on its own independent test network. Equivalent to -chain=regtest",
-      "default": 0
-    },
-    "signet": {
-      "name": "Signet",
-      "description": "Use the signet chain. Equivalent to -chain=signet. Note that the network is defined by the -signetchallenge parameter",
-      "default": 0
-    },
     "signetchallenge": {
       "name": "Signet Challenge",
       "description": "Blocks must satisfy the given script to be considered valid (only for signet networks)",
@@ -63,6 +48,12 @@
       "name": "Version Bits Deployment Params",
       "description": "Use given start/end times for specified version bits deployment. Regtest mode only, in format <deployment:start:end[:min_activation_height]>. Can be set multiple times.",
       "default": ""
+    },
+    "segwitheight": {
+      "name": "SegWit activation height",
+      "description": "Regtest only. Use -1 to disable SegWit.",
+      "default": 0,
+      "min": -1
     }
   },
   "core": {
@@ -94,8 +85,8 @@
     },
     "blocksdir": {
       "name": "Block Data Storage Location",
-      "description": "Specify a non-default location to store blockchain data.",
-      "default": "$BASE/blocks"
+      "description": "Absolute path to the parent of the blocks subdirectory. Leave blank to use the data directory.",
+      "default": ""
     },
     "blocksonly": {
       "name": "Blocks Only Mode",
@@ -114,8 +105,8 @@
     },
     "datadir": {
       "name": "Data Storage Location",
-      "description": "Specify a non-default location to store blockchain and other data.",
-      "default": "$BASE"
+      "description": "Absolute path to an existing data directory. Leave blank for the platform default.",
+      "default": ""
     },
     "dbbatchsize": {
       "name": "DB Batch Size",
@@ -152,8 +143,8 @@
     },
     "minimumchainwork": {
       "name": "Minimum Chain Work",
-      "description": "The (hex value) minimum amount of cumulative proof of work required.",
-      "default": "0x000000000000000000000000000000000000000000f91c579d57cad4bc5278cc"
+      "description": "Hexadecimal minimum cumulative work. Leave blank to use the selected BTG network’s own threshold.",
+      "default": ""
     },
     "persistmempool": {
       "name": "Persist Mempool",
@@ -177,7 +168,7 @@
     },
     "prune": {
       "name": "Prune Old Blocks",
-      "description": "Reduce storage requirements by only storing most recent N MiB of block. This mode is incompatible with -txindex and -coinstatsindex. WARNING: Reverting this setting requires re-downloading the entire blockchain. (default: 0 = disable pruning blocks, 1 = allow manual pruning via RPC, greater than 550 = automatically prune blocks to stay under target size in MiB).",
+      "description": "0 disables pruning, 1 allows manual pruning, and 550 MiB or more sets an automatic storage target. Reverting requires downloading blocks again. Incompatible with txindex. Core 21 also requires blockfilterindex to be off.",
       "default": 0,
       "min": 0
     },
@@ -295,25 +286,27 @@
         "0": "Disable debug logging.",
         "1": "Enable debug logging for all categories.",
         "addrman": "Enable address manager logging.",
-        "alert": "Enable alert logging",
         "bench": "Enable benchmark logging",
         "cmpctblock": "Enable compact block logging",
         "coindb": "Enable coin database logging",
-        "walletdb": "Enable wallet database logging",
+        "estimatefee": "Enable estimatefee logging.",
         "http": "Enable HTTP logging",
         "leveldb": "Enable leveldb logging",
         "libevent": "Enable libevent logging",
-        "lock": "Enable lock logging",
         "mempool": "Enable mempool logging",
         "mempoolrej": "Enable mempool rejection logging",
         "net": "Enable network logging",
+        "pow": "Enable pow logging.",
         "proxy": "Enable proxy logging",
         "prune": "Enable pruning logging",
+        "qt": "Enable qt logging.",
         "rand": "Enable randomness logging",
         "reindex": "Enable reindexing logging",
         "rpc": "Enable RPC logging",
         "selectcoins": "Enable coin selection logging",
         "tor": "Enable Tor logging",
+        "validation": "Enable validation logging.",
+        "walletdb": "Enable wallet database logging",
         "zmq": "Enable ZeroMQ logging"
       },
       "default": "0",
@@ -321,25 +314,27 @@
         "Disable [0]",
         "Enable All [1]",
         "Address Manager [addrman]",
-        "Alerts [alert]",
         "Benchmarking [bench]",
         "Compact Blocks [cmpctblock]",
         "CoinDB [coindb]",
-        "Database [db]",
+        "Fee Estimation [estimatefee]",
         "HTTP [http]",
         "LevelDB [leveldb]",
-        "LibEvent [libevent]",
-        "Locking [lock]",
+        "libevent [libevent]",
         "Mempool [mempool]",
         "Mempool Rejection [mempoolrej]",
         "Networking [net]",
+        "pow [pow]",
         "Proxy [proxy]",
         "Pruning [prune]",
+        "Qt [qt]",
         "Random [rand]",
         "Reindex [reindex]",
         "RPC [rpc]",
         "Coin Selection [selectcoins]",
         "Tor [tor]",
+        "Validation [validation]",
+        "Wallet Database [walletdb]",
         "ZeroMQ [zmq]"
       ]
     },
@@ -348,57 +343,61 @@
       "description": {
         "0": "Don't exclude any logging.",
         "addrman": "Exclude address manager logging.",
-        "alert": "Exclude alert logging",
         "bench": "Exclude benchmark logging",
         "cmpctblock": "Exclude compact block logging",
         "coindb": "Exclude coin database logging",
-        "db": "Exclude database logging",
+        "estimatefee": "Exclude estimatefee logging.",
         "http": "Exclude HTTP logging",
         "leveldb": "Exclude leveldb logging",
         "libevent": "Exclude libevent logging",
-        "lock": "Exclude lock logging",
         "mempool": "Exclude mempool logging",
         "mempoolrej": "Exclude mempool rejection logging",
         "net": "Exclude network logging",
+        "pow": "Exclude pow logging.",
         "proxy": "Exclude proxy logging",
         "prune": "Exclude pruning logging",
+        "qt": "Exclude qt logging.",
         "rand": "Exclude randomness logging",
         "reindex": "Exclude reindexing logging",
         "rpc": "Exclude RPC logging",
         "selectcoins": "Exclude coin selection logging",
         "tor": "Exclude Tor logging",
+        "validation": "Exclude validation logging.",
+        "walletdb": "Exclude walletdb logging.",
         "zmq": "Exclude ZeroMQ logging"
       },
       "default": "0",
       "values": [
         "No Exclusions [0]",
         "Address Manager [addrman]",
-        "Alerts [alert]",
         "Benchmarking [bench]",
         "Compact Blocks [cmpctblock]",
         "CoinDB [coindb]",
-        "Database [db]",
+        "Fee Estimation [estimatefee]",
         "HTTP [http]",
         "LevelDB [leveldb]",
-        "LibEvent [libevent]",
-        "Locking [lock]",
+        "libevent [libevent]",
         "Mempool [mempool]",
         "Mempool Rejection [mempoolrej]",
         "Networking [net]",
+        "pow [pow]",
         "Proxy [proxy]",
         "Pruning [prune]",
+        "Qt [qt]",
         "Random [rand]",
-        "Reinding [reindex]",
+        "Reindex [reindex]",
         "RPC [rpc]",
         "Coin Selection [selectcoins]",
         "Tor [tor]",
+        "Validation [validation]",
+        "Wallet Database [walletdb]",
         "ZeroMQ [zmq]"
       ]
     },
     "debuglogfile": {
       "name": "Debug Log File",
       "description": "Location of the debug log",
-      "default": "$BASE/debug.log"
+      "default": "debug.log"
     },
     "logips": {
       "name": "Log IP Addresses",
@@ -407,7 +406,7 @@
     },
     "logthreadnames": {
       "name": "Log Thread Names",
-      "description": "Prepend debug output with name of the originating thread (only available on platforms supporting thread_local).",
+      "description": "Prepend debug output with name of the originating thread (only available on platforms supporting thread_local). Requires support in your build.",
       "default": 0
     },
     "logtimestamps": {
@@ -439,14 +438,14 @@
     },
     "maxtxfee": {
       "name": "Max Transaction Fee",
-      "description": "Maximum total fees (in BTC) to use in a single wallet transaction or raw transaction; setting this too low may abort large transactions.",
+      "description": "Maximum total fees (in BTG) to use in a single wallet transaction or raw transaction; setting this too low may abort large transactions.",
       "default": 0.1,
       "min": 0
     },
     "printtoconsole": {
       "name": "Output to Console",
-      "description": "Send trace/debug info to console instead of debug.log.",
-      "default": 0
+      "description": "Print logs to the console. The daemon normally does this when running in the foreground.",
+      "default": 1
     },
     "printpriority": {
       "name": "Print Priority",
@@ -471,7 +470,7 @@
     "dropmessagestest": {
       "name": "Test Dropped Messages",
       "description": "Randomly drop 1 of every <n> network messages.",
-      "default": ""
+      "default": 0
     },
     "limitancestorsize": {
       "name": "Limit Transaction Ancestor Size",
@@ -485,20 +484,12 @@
       "default": 101,
       "min": 0
     },
-    "vbparams": {
-      "name": "Version Bits Deployment Params",
-      "description": "Use given start/end times for specified version bits deployment. Regtest mode only, in format <deployment:start:end>. Can be set multiple times.",
-      "default": ""
-    },
-    "testnet": {
-      "name": "Testnet",
-      "description": "Run this node on the BTG Test Network.",
-      "default": 0
-    },
-    "regtest": {
-      "name": "Regtest",
-      "description": "Run this node on its own independent test network.",
-      "default": 0
+    "checkblockindex": {
+      "name": "Check Block Index",
+      "description": "Occasionally check the consistency of the block index and chain state. Enabled by default on regtest.",
+      "default": 0,
+      "min": 0,
+      "max": 1
     }
   },
   "relay": {
@@ -506,19 +497,19 @@
     "description": "Fine tune settings for what transactions your node will relay to peers.",
     "acceptnonstdtxn": {
       "name": "Accept Non-Standard Transactions",
-      "description": "Relay and mine non-standard transactions (testnet/regtest only.)",
+      "description": "Relay and mine non-standard transactions on a test network.",
       "default": 0
     },
     "incrementalrelayfee": {
       "name": "Incremental Relay Fee",
-      "description": "Fee rate (in BTG/kB) used to define cost of relay, used for mempool limiting and BIP 125 replacement.",
+      "description": "Fee rate (in BTG/kvB) used to define cost of relay, used for mempool limiting and BIP 125 replacement.",
       "default": 1e-05,
       "min": 0
     },
     "dustrelayfee": {
       "name": "Dust Relay Fee",
-      "description": "Fee rate (in BTG/kB) used to defined dust, the value of an output such that it will cost about 1/3 of its value in fees at this fee rate to spend it.",
-      "default": 1e-05,
+      "description": "Fee rate in BTG/kvB used to determine whether an output is dust.",
+      "default": 3e-05,
       "min": 0
     },
     "bytespersigop": {
@@ -545,7 +536,7 @@
     },
     "minrelaytxfee": {
       "name": "Min Transaction Relay Fee",
-      "description": "Fee rates (in BTG/kB) smaller than this are considered zero fee for relaying, mining and transaction creation.",
+      "description": "Fee rates (in BTG/kvB) smaller than this are considered zero fee for relaying, mining and transaction creation.",
       "default": 1e-05,
       "min": 0
     },
@@ -570,8 +561,8 @@
     },
     "asmap": {
       "name": "ASN Mapping",
-      "description": "Specify asn mapping used for bucketing of the peers. Relative paths will be prefixed by the net-specific datadir location. If value is empty or set to 1, it will load the embedded asmap data.",
-      "default": "$BASE/ip_asn.map"
+      "description": "Use 1 for the embedded BTG map, 0 to disable ASN grouping, or a file path relative to the network data directory.",
+      "default": "1"
     },
     "bantime": {
       "name": "Peer Ban Time",
@@ -677,7 +668,7 @@
     "peerbloomfilters": {
       "name": "Permit Peer Bloom Filters",
       "description": "Support filtering of blocks and transactions with bloom filters.",
-      "default": 1
+      "default": 0
     },
     "peertimeout": {
       "name": "Peer Timeout",
@@ -688,7 +679,9 @@
     "port": {
       "name": "Listen Port",
       "description": "Listen for incoming connections on non-default port.",
-      "default": 8338
+      "default": 8338,
+      "min": 1,
+      "max": 65535
     },
     "proxy": {
       "name": "Proxy Connection",
@@ -745,7 +738,7 @@
     },
     "upnp": {
       "name": "Universal Plug 'n Play",
-      "description": "Use UPnP to map the listening port.",
+      "description": "Use UPnP to map the listening port. Requires support in your build.",
       "default": 0
     }
   },
@@ -755,11 +748,11 @@
     "blockmaxweight": {
       "name": "Max Block Weight",
       "description": "Set maximum BIP141 block weight.",
-      "default": 3000000
+      "default": 3996000
     },
     "blockmintxfee": {
       "name": "Block Min Transaction Fee",
-      "description": "Set lowest fee rate (in BTG/kB) for transactions to be included in block creation.",
+      "description": "Set lowest fee rate (in BTG/kvB) for transactions to be included in block creation.",
       "default": 1e-05,
       "min": 0
     },
@@ -775,15 +768,15 @@
     "deprecatedrpc": {
       "name": "Enable Deprecated RPC Commands",
       "description": {
-        "create_bdb": "Enable BDB Wallet Creation",
-        "settxfee": "Set Transaction Fee",
-        "warnings": "Warn When Deprecated RPC Used"
+        "getpeerinfo_addnode": "Include the addnode field in getpeerinfo",
+        "banscore": "Include the peer ban score",
+        "whitelisted": "Include the whitelisted field in getpeerinfo"
       },
       "default": [],
       "values": [
-        "BDB Wallet [create_bdb]",
-        "Set Tx Fee [settxfee]",
-        "Warnings [warnings]"
+        "getpeerinfo_addnode [getpeerinfo_addnode]",
+        "banscore [banscore]",
+        "whitelisted [whitelisted]"
       ]
     },
     "server": {
@@ -814,7 +807,9 @@
     "rpcport": {
       "name": "RPC Port",
       "description": "Listen for JSON-RPC connections on this port",
-      "default": 8332
+      "default": 8332,
+      "min": 1,
+      "max": 65535
     },
     "rpcallowip": {
       "name": "RPC Allow IP Address",
@@ -872,7 +867,7 @@
         "p2sh-segwit": "P2SH Wrapped SegWit",
         "bech32": "Bech32"
       },
-      "default": "p2sh-segwit",
+      "default": "bech32",
       "values": [
         "Legacy [legacy]",
         "P2SH Wrapped SegWit [p2sh-segwit]",
@@ -891,7 +886,7 @@
         "p2sh-segwit": "P2SH Wrapped SegWit",
         "bech32": "Bech32"
       },
-      "default": "p2sh-segwit",
+      "default": "bech32",
       "values": [
         "Legacy [legacy]",
         "P2SH Wrapped SegWit [p2sh-segwit]",
@@ -911,25 +906,25 @@
     },
     "fallbackfee": {
       "name": "Fallback Transaction Fee",
-      "description": "A fee rate (in BTG/kB) that will be used when fee estimation has insufficient data",
-      "default": 0.0002,
+      "description": "Fee rate in BTG/kvB when estimates are unavailable. Zero disables the fallback.",
+      "default": 0,
       "min": 0
     },
     "discardfee": {
       "name": "Discard Change Fee",
-      "description": "The fee rate (in BTG/kB) that indicates your tolerance for discarding change by adding it to the fee",
+      "description": "The fee rate (in BTG/kvB) that indicates your tolerance for discarding change by adding it to the fee",
       "default": 0.0001,
       "min": 0
     },
     "maxapsfee": {
       "name": "Max Avoid Partial Spend Fee",
-      "description": "Spend up to this amount in additional (absolute) fees (in BTC) if it allows the use of partial spend avoidance (default: 0.00)",
+      "description": "Spend up to this amount in additional (absolute) fees (in BTG) if it allows the use of partial spend avoidance (default: 0.00)",
       "default": 0.0,
       "min": 0
     },
     "mintxfee": {
       "name": "Min Transaction Fee",
-      "description": "Fee rates (in BTG/kB) smaller than this are considered zero fee for transaction creation",
+      "description": "Fee rates (in BTG/kvB) smaller than this are considered zero fee for transaction creation",
       "default": 1e-05,
       "min": 0
     },
@@ -940,7 +935,7 @@
     },
     "txconfirmtarget": {
       "name": "Transaction Fee Confirmation Target",
-      "description": "If paytxfee is not set, include enough fee so that transactions should confirm within <n> blocks",
+      "description": "Target number of blocks until confirmation.",
       "default": 6,
       "min": 2,
       "max": 25
@@ -948,7 +943,7 @@
     "walletrbf": {
       "name": "Enable Replace By Fee Transactions",
       "description": "Send transactions with full-RBF opt-in enabled.",
-      "default": 1
+      "default": 0
     },
     "wallet": {
       "name": "Wallet Path",
@@ -957,8 +952,8 @@
     },
     "walletdir": {
       "name": "Wallet Data Storage Location",
-      "description": "Specify a non-default location to store wallet data.",
-      "default": "$BASE/wallets"
+      "description": "Absolute path to an existing wallet directory. Leave blank for Core’s network-specific default.",
+      "default": ""
     },
     "walletbroadcast": {
       "name": "Broadcast Transactions",
@@ -973,11 +968,11 @@
     "walletrejectlongchains": {
       "name": "Reject Long Transaction Chains",
       "description": "Wallet will not create transactions that violate mempool chain limits.",
-      "default": 1
+      "default": 0
     },
     "paytxfee": {
       "name": "Pay Transaction Fee",
-      "description": "Fee rate (in BTG/kB) to add to transactions you send. Not recommended to set!",
+      "description": "Fee rate (in BTG/kvB) to add to transactions you send. Not recommended to set!",
       "default": 0
     },
     "rescan": {
