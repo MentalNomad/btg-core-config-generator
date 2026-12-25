@@ -71,6 +71,39 @@ describe('BTG versioned configurations', () => {
     expect(preview()).toMatch(/chain=test\n[\s\S]*\[test\]\n[\s\S]*rpcport=12345/);
   });
 
+  it('preserves Latin-1 paths and network overrides in legacy btoa links', () => {
+    const datadir = '/home/André/btg';
+    window.location.hash = 'config=' + window.btoa(JSON.stringify({
+      core: { datadir }, debug: { testnet: 1 }, rpc: { rpcport: '19123' }
+    }));
+    act(() => root.render(<App />));
+    expect(div.querySelector('#version').value).toBe('21');
+    expect(div.querySelector('[aria-label="datadir"]').value).toBe(datadir);
+    expect(preview()).toContain('datadir=' + datadir);
+    expect(preview()).toMatch(/chain=test\n[\s\S]*\[test\]\n[\s\S]*rpcport=19123/);
+  });
+
+  it('leaves legacy Latin-1 bytes intact even when they also form valid UTF-8', () => {
+    const datadir = '/home/\u00c3\u00a9/btg';
+    window.location.hash = 'config=' + window.btoa(JSON.stringify({ core: { datadir } }));
+    act(() => root.render(<App />));
+    expect(preview()).toContain('datadir=' + datadir);
+  });
+
+  it('round-trips Unicode paths through versioned share links without local storage', () => {
+    const datadir = '/home/André/東京/🌐';
+    act(() => root.render(<App />));
+    change('#version', '31');
+    change('[aria-label="datadir"]', datadir);
+    const link = div.querySelector('.preview-card a').hash;
+    expect(link).toMatch(/^#config=/);
+    window.localStorage.clear();
+    window.location.hash = link;
+    act(() => root.render(<App key='reload' />));
+    expect(div.querySelector('#version').value).toBe('31');
+    expect(preview()).toContain('datadir=' + datadir);
+  });
+
   it('keeps legacy regtest overrides off mainnet when the chain is changed', () => {
     window.location.hash = 'config=' + window.btoa(JSON.stringify({
       debug: { chain: 'regtest', vbparams: 'taproot:1:2' }, relay: { acceptnonstdtxn: 1 }

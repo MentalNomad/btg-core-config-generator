@@ -26,10 +26,16 @@ export function generateDefaults (data) {
 function load () {
   try {
     const hash = window.location.hash;
-    const stored = hash.startsWith('#config=') ? decodeURIComponent(escape(window.atob(hash.slice(8)))) : window.localStorage && (window.localStorage.getItem('btg-config-v2') || window.localStorage.getItem('last-config'));
+    const fromLink = hash.startsWith('#config=');
+    const stored = fromLink
+      ? window.atob(hash.slice(8))
+      : window.localStorage && (window.localStorage.getItem('btg-config-v2') || window.localStorage.getItem('last-config'));
+    // The wrapper keys are ASCII. Legacy btoa links store Latin-1 directly,
+    // even when a pair of bytes happens to form a valid UTF-8 character.
     let saved = stored && JSON.parse(stored);
     const legacy = saved && !saved.version && !saved.settings;
     if (legacy) saved = { version: '21', settings: saved };
+    else if (fromLink && saved) saved = JSON.parse(decodeURIComponent(escape(stored)));
     if (saved && Object.hasOwn(schemas, saved.version) && saved.settings) {
       const defaults = generateDefaults(schemas[saved.version]);
       const enabled = {};
