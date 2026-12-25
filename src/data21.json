@@ -1,0 +1,1053 @@
+{
+  "__internal": {
+    "platform": {
+      "name": "Platform",
+      "description": {
+        "Windows": "Config for Windows",
+        "Linux": "Config for Linux",
+        "Mac OS": "Config for Mac OS"
+      },
+      "default": null,
+      "values": [
+        "Windows",
+        "Linux",
+        "Mac OS"
+      ]
+    }
+  },
+  "chain": {
+    "section": "Chain Selection",
+    "description": "Choose which network / blockchain to use.",
+    "chain": {
+      "name": "Chain",
+      "description": {
+        "main": "Main Network",
+        "test": "Test Network.",
+        "regtest": "Regression Test Network",
+        "signet": "Signed Test Network"
+      },
+      "default": "main",
+      "values": [
+        "Mainnet [main]",
+        "Testnet [test]",
+        "Regtest [regtest]",
+        "Signet [signet]"
+      ]
+    },
+    "signetchallenge": {
+      "name": "Signet Challenge",
+      "description": "Blocks must satisfy the given script to be considered valid (only for signet networks)",
+      "default": ""
+    },
+    "signetseednode": {
+      "name": "Signet Seed Node",
+      "description": "Specify a seed node for the signet network, in the hostname[:port] format, e.g. sig.net:1234 (may be used multiple times to specify multiple seed nodes)",
+      "default": ""
+    },
+    "vbparams": {
+      "name": "Version Bits Deployment Params",
+      "description": "Use given start/end times for specified version bits deployment. Regtest mode only, in format <deployment:start:end[:min_activation_height]>. Can be set multiple times.",
+      "default": ""
+    },
+    "segwitheight": {
+      "name": "SegWit activation height",
+      "description": "Regtest only. Use -1 to disable SegWit.",
+      "default": 0,
+      "min": -1
+    }
+  },
+  "core": {
+    "section": "BTG Core",
+    "description": "Basic parameters regarding BTG Core node operation.",
+    "alertnotify": {
+      "name": "Alert Notification",
+      "description": "Execute command when an alert (or long fork) is received (%s in cmd is replaced by message)",
+      "default": ""
+    },
+    "blockfilterindex": {
+      "name": "Block Filter Index",
+      "description": {
+        "0": "Disable compact filters.",
+        "1": "Enable all compact filters.",
+        "basic": "Basic filters"
+      },
+      "default": "0",
+      "values": [
+        "Disable [0]",
+        "Enable All [1]",
+        "Basic Filters [basic]"
+      ]
+    },
+    "blocknotify": {
+      "name": "Block Notification",
+      "description": "Execute command when the best block changes (%s in cmd is replaced by block hash)",
+      "default": ""
+    },
+    "blocksdir": {
+      "name": "Block Data Storage Location",
+      "description": "Absolute path to the parent of the blocks subdirectory. Leave blank to use the data directory.",
+      "default": ""
+    },
+    "blocksonly": {
+      "name": "Blocks Only Mode",
+      "description": "Only download and relay blocks - ignore unconfirmed transaction",
+      "default": 0
+    },
+    "assumevalid": {
+      "name": "Assume Valid Chain History",
+      "description": "Assume that this block hash and its ancestors are valid. Skip their script verification (performance boost.) Set to 0 to verify all blocks. We recommend leaving value blank.",
+      "default": ""
+    },
+    "daemon": {
+      "name": "Daemon Mode",
+      "description": "Run in the background as a daemon and accept commands.",
+      "default": 0
+    },
+    "datadir": {
+      "name": "Data Storage Location",
+      "description": "Absolute path to an existing data directory. Leave blank for the platform default.",
+      "default": ""
+    },
+    "dbbatchsize": {
+      "name": "DB Batch Size",
+      "description": "Maximum database write batch size in bytes.",
+      "default": 16777216,
+      "min": 1024
+    },
+    "dbcache": {
+      "name": "DB Cache Size",
+      "description": "Set database cache size in MB; machines sync faster with a larger cache. Recommend setting to 4000 if RAM is available.",
+      "default": 450,
+      "min": 4
+    },
+    "includeconf": {
+      "name": "Include Config File",
+      "description": "Load additional configuration file, relative to the data directory.",
+      "default": ""
+    },
+    "loadblock": {
+      "name": "Import Blocks From File",
+      "description": "Imports blocks from external blk000??.dat file on startup. This option can be set multiple times with different file values.",
+      "default": ""
+    },
+    "maxmempool": {
+      "name": "Max Mempool Size",
+      "description": "Keep the transaction memory pool below <n> megabytes.",
+      "default": 300
+    },
+    "mempoolexpiry": {
+      "name": "Mempool Expiration",
+      "description": "Do not keep transactions in the mempool longer than <n> hours.",
+      "default": 336,
+      "min": 1
+    },
+    "minimumchainwork": {
+      "name": "Minimum Chain Work",
+      "description": "Hexadecimal minimum cumulative work. Leave blank to use the selected BTG network’s own threshold.",
+      "default": ""
+    },
+    "persistmempool": {
+      "name": "Persist Mempool",
+      "description": "Save the mempool on shutdown and load on restart.",
+      "default": 1
+    },
+    "blockreconstructionextratxn": {
+      "name": "Block Reconstruction Transactions",
+      "description": "Extra transactions to keep in memory for compact block reconstructions.",
+      "default": 100
+    },
+    "par": {
+      "name": "Script Verification Parallelization",
+      "description": "Set the number of script verification threads. (1 to CPU_CORES, 0 = automatic, less than 0 = leave that many cores free).",
+      "default": 0
+    },
+    "pid": {
+      "name": "PID file",
+      "description": "Specify process ID file name. Ignored for Windows.",
+      "default": "bgoldd.pid"
+    },
+    "prune": {
+      "name": "Prune Old Blocks",
+      "description": "0 disables pruning, 1 allows manual pruning, and 550 MiB or more sets an automatic storage target. Reverting requires downloading blocks again. Incompatible with txindex. Core 21 also requires blockfilterindex to be off.",
+      "default": 0,
+      "min": 0
+    },
+    "reindex-chainstate": {
+      "name": "Reindex Chainstate",
+      "description": "Reindex chain state from the currently indexed blocks. WARNING: very slow!",
+      "default": 0
+    },
+    "reindex": {
+      "name": "Reindex",
+      "description": "Rebuild chain state and block index from the blk*.dat files on disk. WARNING: very slow!",
+      "default": 0
+    },
+    "settings": {
+      "name": "Settings Data File",
+      "description": "Specify path to dynamic settings data file. Can be disabled with -nosettings. File is written at runtime and not meant to be edited by users. Relative paths will be prefixed by datadir location.",
+      "default": "settings.json"
+    },
+    "startupnotify": {
+      "name": "Startup Notification",
+      "description": "Execute command on startup.",
+      "default": ""
+    },
+    "txindex": {
+      "name": "Index Transactions",
+      "description": "Maintain a full transaction index, used by the getrawtransaction rpc call.",
+      "default": 0
+    },
+    "feefilter": {
+      "name": "Fee Filter",
+      "description": "Tell peer nodes not to send transactions to you that pay less than your mempool min fee.",
+      "default": 1
+    },
+    "maxorphantx": {
+      "name": "Max Orphan Transactions",
+      "description": "Keep at most <n> unconnectable transactions in memory.",
+      "default": 100,
+      "min": 0
+    },
+    "sysperms": {
+      "name": "System File Permissions",
+      "description": "Create new files with system default permissions. Only effective if wallet is disabled.",
+      "default": 0
+    },
+    "minfinalizationage": {
+      "name": "Minimum finalization age",
+      "description": "Seconds after receiving a block header before it can be finalized. Check getfinalizedblockhash for the current finalization point.",
+      "default": 4800,
+      "min": 0
+    },
+    "minfinalizationdepth": {
+      "name": "Minimum finalization depth",
+      "description": "Depth at which blocks can be finalized. -1 disables automatic finalization; changing this affects reorganization protection.",
+      "default": 9,
+      "min": -1
+    },
+    "btgheight": {
+      "name": "BTG fork activation height (testing)",
+      "description": "Override the BTG fork height. This changes consensus rules and is intended only for isolated test networks. Do not use on mainnet.",
+      "default": 2000
+    }
+  },
+  "debug": {
+    "section": "Debugging & Testing",
+    "description": "Features that help developers who are testing changes to BTG Core.",
+    "uacomment": {
+      "name": "User Agent Comment",
+      "description": "Append comment to the user agent string.",
+      "default": ""
+    },
+    "checkblocks": {
+      "name": "Check Blocks",
+      "description": "How many recent blocks to check at startup. (0 == check all blocks which is very slow!)",
+      "default": 6,
+      "min": 0
+    },
+    "checklevel": {
+      "name": "Check Block Level",
+      "description": "How thorough the block verification of -checkblocks is (0-4).",
+      "default": 3,
+      "min": 0,
+      "max": 4
+    },
+    "checkmempool": {
+      "name": "Check Mempool",
+      "description": "Run mempool consistency checks every <n> transactions.",
+      "default": 0,
+      "min": 0
+    },
+    "stopafterblockimport": {
+      "name": "Stop After Block Import",
+      "description": "Stop running after importing blocks from disk.",
+      "default": 0
+    },
+    "stopatheight": {
+      "name": "Stop At Height",
+      "description": "Stop running after reaching the given height in the main chain.",
+      "default": 0
+    },
+    "limitancestorcount": {
+      "name": "Limit Transaction Ancestor Count",
+      "description": "Do not accept transactions if number of in-mempool ancestors is <n> or more.",
+      "default": 25,
+      "min": 0
+    },
+    "limitdescendantcount": {
+      "name": "Limit Transaction Descendant Count",
+      "description": "Do not accept transactions if any ancestor would have <n> or more in-mempool descendants.",
+      "default": 25,
+      "min": 0
+    },
+    "debug": {
+      "name": "Debug Logging",
+      "description": {
+        "0": "Disable debug logging.",
+        "1": "Enable debug logging for all categories.",
+        "addrman": "Enable address manager logging.",
+        "bench": "Enable benchmark logging",
+        "cmpctblock": "Enable compact block logging",
+        "coindb": "Enable coin database logging",
+        "estimatefee": "Enable estimatefee logging.",
+        "http": "Enable HTTP logging",
+        "leveldb": "Enable leveldb logging",
+        "libevent": "Enable libevent logging",
+        "mempool": "Enable mempool logging",
+        "mempoolrej": "Enable mempool rejection logging",
+        "net": "Enable network logging",
+        "pow": "Enable pow logging.",
+        "proxy": "Enable proxy logging",
+        "prune": "Enable pruning logging",
+        "qt": "Enable qt logging.",
+        "rand": "Enable randomness logging",
+        "reindex": "Enable reindexing logging",
+        "rpc": "Enable RPC logging",
+        "selectcoins": "Enable coin selection logging",
+        "tor": "Enable Tor logging",
+        "validation": "Enable validation logging.",
+        "walletdb": "Enable wallet database logging",
+        "zmq": "Enable ZeroMQ logging"
+      },
+      "default": "0",
+      "values": [
+        "Disable [0]",
+        "Enable All [1]",
+        "Address Manager [addrman]",
+        "Benchmarking [bench]",
+        "Compact Blocks [cmpctblock]",
+        "CoinDB [coindb]",
+        "Fee Estimation [estimatefee]",
+        "HTTP [http]",
+        "LevelDB [leveldb]",
+        "libevent [libevent]",
+        "Mempool [mempool]",
+        "Mempool Rejection [mempoolrej]",
+        "Networking [net]",
+        "pow [pow]",
+        "Proxy [proxy]",
+        "Pruning [prune]",
+        "Qt [qt]",
+        "Random [rand]",
+        "Reindex [reindex]",
+        "RPC [rpc]",
+        "Coin Selection [selectcoins]",
+        "Tor [tor]",
+        "Validation [validation]",
+        "Wallet Database [walletdb]",
+        "ZeroMQ [zmq]"
+      ]
+    },
+    "debugexclude": {
+      "name": "Exclude Debug Logging",
+      "description": {
+        "0": "Don't exclude any logging.",
+        "addrman": "Exclude address manager logging.",
+        "bench": "Exclude benchmark logging",
+        "cmpctblock": "Exclude compact block logging",
+        "coindb": "Exclude coin database logging",
+        "estimatefee": "Exclude estimatefee logging.",
+        "http": "Exclude HTTP logging",
+        "leveldb": "Exclude leveldb logging",
+        "libevent": "Exclude libevent logging",
+        "mempool": "Exclude mempool logging",
+        "mempoolrej": "Exclude mempool rejection logging",
+        "net": "Exclude network logging",
+        "pow": "Exclude pow logging.",
+        "proxy": "Exclude proxy logging",
+        "prune": "Exclude pruning logging",
+        "qt": "Exclude qt logging.",
+        "rand": "Exclude randomness logging",
+        "reindex": "Exclude reindexing logging",
+        "rpc": "Exclude RPC logging",
+        "selectcoins": "Exclude coin selection logging",
+        "tor": "Exclude Tor logging",
+        "validation": "Exclude validation logging.",
+        "walletdb": "Exclude walletdb logging.",
+        "zmq": "Exclude ZeroMQ logging"
+      },
+      "default": "0",
+      "values": [
+        "No Exclusions [0]",
+        "Address Manager [addrman]",
+        "Benchmarking [bench]",
+        "Compact Blocks [cmpctblock]",
+        "CoinDB [coindb]",
+        "Fee Estimation [estimatefee]",
+        "HTTP [http]",
+        "LevelDB [leveldb]",
+        "libevent [libevent]",
+        "Mempool [mempool]",
+        "Mempool Rejection [mempoolrej]",
+        "Networking [net]",
+        "pow [pow]",
+        "Proxy [proxy]",
+        "Pruning [prune]",
+        "Qt [qt]",
+        "Random [rand]",
+        "Reindex [reindex]",
+        "RPC [rpc]",
+        "Coin Selection [selectcoins]",
+        "Tor [tor]",
+        "Validation [validation]",
+        "Wallet Database [walletdb]",
+        "ZeroMQ [zmq]"
+      ]
+    },
+    "debuglogfile": {
+      "name": "Debug Log File",
+      "description": "Location of the debug log",
+      "default": "debug.log"
+    },
+    "logips": {
+      "name": "Log IP Addresses",
+      "description": "Log IP Addresses in debug output.",
+      "default": 0
+    },
+    "logthreadnames": {
+      "name": "Log Thread Names",
+      "description": "Prepend debug output with name of the originating thread (only available on platforms supporting thread_local). Requires support in your build.",
+      "default": 0
+    },
+    "logtimestamps": {
+      "name": "Log Timestamps",
+      "description": "Log timestamps in debug output.",
+      "default": 1
+    },
+    "logtimemicros": {
+      "name": "Log Precise Timestamps",
+      "description": "Log timestamps with microsecond precision.",
+      "default": 0
+    },
+    "mocktime": {
+      "name": "Mock Timestamps",
+      "description": "Replace actual time with <n> seconds since epoch.",
+      "default": 0
+    },
+    "maxsigcachesize": {
+      "name": "Max Signature Cache Size",
+      "description": "Limit size of signature cache to <n> MiB.",
+      "default": 32,
+      "min": 1
+    },
+    "maxtipage": {
+      "name": "Max Age of Chain Tip",
+      "description": "Maximum tip age in seconds to consider node in initial block download.",
+      "default": 86400,
+      "min": 0
+    },
+    "maxtxfee": {
+      "name": "Max Transaction Fee",
+      "description": "Maximum total fees (in BTG) to use in a single wallet transaction or raw transaction; setting this too low may abort large transactions.",
+      "default": 0.1,
+      "min": 0
+    },
+    "printtoconsole": {
+      "name": "Output to Console",
+      "description": "Print logs to the console. The daemon normally does this when running in the foreground.",
+      "default": 1
+    },
+    "printpriority": {
+      "name": "Print Priority",
+      "description": "Log transaction fee per kB when mining blocks.",
+      "default": 0
+    },
+    "shrinkdebugfile": {
+      "name": "Shrink Debug Log File",
+      "description": "Shrink debug.log file on client startup.",
+      "default": 1
+    },
+    "addrmantest": {
+      "name": "Address Manager Test",
+      "description": "Allows you to test address relay on localhost.",
+      "default": 0
+    },
+    "checkpoints": {
+      "name": "Enable Checkpoints",
+      "description": "Disable expensive verification for known chain history.",
+      "default": 1
+    },
+    "dropmessagestest": {
+      "name": "Test Dropped Messages",
+      "description": "Randomly drop 1 of every <n> network messages.",
+      "default": 0
+    },
+    "limitancestorsize": {
+      "name": "Limit Transaction Ancestor Size",
+      "description": "Do not accept transactions whose size with all in-mempool ancestors exceeds <n> kilobytes.",
+      "default": 101,
+      "min": 0
+    },
+    "limitdescendantsize": {
+      "name": "Limit Transaction Descendant Size",
+      "description": "Do not accept transactions whose size with all in-mempool descendants exceeds <n> kilobytes.",
+      "default": 101,
+      "min": 0
+    },
+    "checkblockindex": {
+      "name": "Check Block Index",
+      "description": "Occasionally check the consistency of the block index and chain state. Enabled by default on regtest.",
+      "default": 0,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "relay": {
+    "section": "Transaction Relay",
+    "description": "Fine tune settings for what transactions your node will relay to peers.",
+    "acceptnonstdtxn": {
+      "name": "Accept Non-Standard Transactions",
+      "description": "Relay and mine non-standard transactions on a test network.",
+      "default": 0
+    },
+    "incrementalrelayfee": {
+      "name": "Incremental Relay Fee",
+      "description": "Fee rate (in BTG/kvB) used to define cost of relay, used for mempool limiting and BIP 125 replacement.",
+      "default": 1e-05,
+      "min": 0
+    },
+    "dustrelayfee": {
+      "name": "Dust Relay Fee",
+      "description": "Fee rate in BTG/kvB used to determine whether an output is dust.",
+      "default": 3e-05,
+      "min": 0
+    },
+    "bytespersigop": {
+      "name": "Bytes Per Signature Operation",
+      "description": "Equivalent bytes per sigop in transactions for relay and mining.",
+      "default": 20,
+      "min": 1
+    },
+    "datacarrier": {
+      "name": "Relay OP_RETURN Transactions",
+      "description": "Relay transactions with OP_RETURN outputs.",
+      "default": 1
+    },
+    "datacarriersize": {
+      "name": "Max OP_RETURN Size",
+      "description": "Maximum size of data in OP_RETURN outputs we relay and mine.",
+      "default": 83,
+      "min": 0
+    },
+    "permitbaremultisig": {
+      "name": "Permit Bare Multisig",
+      "description": "Relay non-P2SH multisig transactions.",
+      "default": 1
+    },
+    "minrelaytxfee": {
+      "name": "Min Transaction Relay Fee",
+      "description": "Fee rates (in BTG/kvB) smaller than this are considered zero fee for relaying, mining and transaction creation.",
+      "default": 1e-05,
+      "min": 0
+    },
+    "whitelistrelay": {
+      "name": "Whitelist Relay",
+      "description": "Accept relayed transactions received from whitelisted peers even when not relaying transactions.",
+      "default": 1
+    },
+    "whitelistforcerelay": {
+      "name": "Whitelist Force Relay",
+      "description": "Force relay of transactions from whitelisted peers even if they violate local relay policy.",
+      "default": 0
+    }
+  },
+  "network": {
+    "section": "Networking",
+    "description": "Options for how your node interacts with other peers on the network.",
+    "addnode": {
+      "name": "Connect to Peer",
+      "description": "Add a node IP address to connect to and attempt to keep the connection open. This option can be set multiple times.",
+      "default": ""
+    },
+    "asmap": {
+      "name": "ASN Mapping",
+      "description": "Use 1 for the embedded BTG map, 0 to disable ASN grouping, or a file path relative to the network data directory.",
+      "default": "1"
+    },
+    "bantime": {
+      "name": "Peer Ban Time",
+      "description": "Number of seconds to keep misbehaving peers from reconnecting.",
+      "default": 86400,
+      "min": 1
+    },
+    "bind": {
+      "name": "Bind to IP Address",
+      "description": "Bind to given address and always listen on it. (default: 0.0.0.0). Use [host]:port notation for IPv6. Append =onion to tag any incoming connections to that address and port as incoming Tor connections",
+      "default": ""
+    },
+    "connect": {
+      "name": "Only Connect to Peer",
+      "description": "Connect only to the specified node(s); can be set multiple times. Set to 0 to disable automatic connections.",
+      "default": ""
+    },
+    "discover": {
+      "name": "Discover IP Address",
+      "description": "Discover own IP addresses. If disabled, should be used with -externalip or -proxy.",
+      "default": 1
+    },
+    "dns": {
+      "name": "Allow DNS Lookups",
+      "description": "Allow DNS lookups for -addnode, -seednode and -connect values.",
+      "default": 1
+    },
+    "dnsseed": {
+      "name": "Use DNS Seed",
+      "description": "Query for peer addresses via DNS lookup, if low on addresses.",
+      "default": 1
+    },
+    "externalip": {
+      "name": "External IP Address",
+      "description": "Specify your own public IP address.",
+      "default": ""
+    },
+    "forcednsseed": {
+      "name": "Force DNS Seed",
+      "description": "Always query for peer addresses via DNS lookup.",
+      "default": 0
+    },
+    "listen": {
+      "name": "Listen for Incoming Connections",
+      "description": "Accept incoming connections from peers.",
+      "default": 1
+    },
+    "listenonion": {
+      "name": "Tor Hidden Service",
+      "description": "Automatically create Tor hidden service.",
+      "default": 1
+    },
+    "maxconnections": {
+      "name": "Max Peer Connections",
+      "description": "Maintain at most N connections to peers.",
+      "default": 125,
+      "min": 0,
+      "max": 250
+    },
+    "maxreceivebuffer": {
+      "name": "Max Receive Buffer",
+      "description": "Maximum per-connection receive buffer (KiB).",
+      "default": 5000,
+      "min": 1000
+    },
+    "maxsendbuffer": {
+      "name": "Max Send Buffer",
+      "description": "Maximum per-connection send buffer (KiB).",
+      "default": 1000,
+      "min": 100
+    },
+    "networkactive": {
+      "name": "Network Active",
+      "description": "Enable all P2P network activity.",
+      "default": 1
+    },
+    "onion": {
+      "name": "Tor Proxy",
+      "description": "Use separate SOCKS5 proxy <ip:port|path> to reach peers via Tor hidden services. May be a local file path prefixed with 'unix:'",
+      "default": ""
+    },
+    "onlynet": {
+      "name": "Only Use Specific Network",
+      "description": {
+        "any": "Use every available network",
+        "ipv4": "Only connect to peers via IPV4",
+        "ipv6": "Only connect to peers via IPV6.",
+        "onion": "Only connect to peers via Tor."
+      },
+      "default": "any",
+      "values": [
+        "Any [any]",
+        "IPV4 [ipv4]",
+        "IPV6 [ipv6]",
+        "Tor [onion]"
+      ]
+    },
+    "peerblockfilters": {
+      "name": "Permit Peer Block Filters",
+      "description": "Serve compact block filters to peers per BIP 157. NOTE: enabling this will force blockfilterindex on",
+      "default": 0
+    },
+    "peerbloomfilters": {
+      "name": "Permit Peer Bloom Filters",
+      "description": "Support filtering of blocks and transactions with bloom filters.",
+      "default": 0
+    },
+    "peertimeout": {
+      "name": "Peer Timeout",
+      "description": "Specify p2p connection timeout in seconds. The amount of time a peer may be inactive before the connection to it is dropped.",
+      "default": 60,
+      "min": 1
+    },
+    "port": {
+      "name": "Listen Port",
+      "description": "Listen for incoming connections on non-default port.",
+      "default": 8338,
+      "min": 1,
+      "max": 65535
+    },
+    "proxy": {
+      "name": "Proxy Connection",
+      "description": "Connect through <ip:port> SOCKS5 proxy. May be a local file path prefixed with 'unix:' if the proxy supports it.",
+      "default": ""
+    },
+    "proxyrandomize": {
+      "name": "Randomize Proxy",
+      "description": "Randomize credentials for every proxy connection. This enables Tor stream isolation.",
+      "default": 1
+    },
+    "seednode": {
+      "name": "Seed Node",
+      "description": "Connect to a node (IP address) to retrieve peer addresses, then disconnect.",
+      "default": ""
+    },
+    "timeout": {
+      "name": "Connection Timeout",
+      "description": "Initial peer connection timeout in milliseconds.",
+      "default": 5000,
+      "min": 1
+    },
+    "torcontrol": {
+      "name": "Tor Control",
+      "description": "Tor control <ip:port> to use if onion listening enabled.",
+      "default": "127.0.0.1:9051"
+    },
+    "torpassword": {
+      "name": "Tor Control Password",
+      "description": "Tor control port password.",
+      "default": ""
+    },
+    "whitebind": {
+      "name": "Whitelist Bound IP Address",
+      "description": "Bind to given address and whitelist peers connecting to it. Use [host]:port notation for IPv6. Use [permissions]address for permissions. Allowed permissions are bloomfilter, noban, forcerelay, relay, and mempool. Specify multiple permissions separated by commas (default: noban,mempool,relay). Can be specified multiple times.",
+      "default": ""
+    },
+    "whitelist": {
+      "name": "Whitelist Peer",
+      "description": "Whitelist peers connecting from the given IP address (e.g. 1.2.3.4) or CIDR notated network (e.g. 1.2.3.0/24). Use [permissions]address for permissions. Uses same permissions as Whitelist Bound IP Address. Can be specified multiple times. Whitelisted peers cannot be DoS banned and their transactions are always relayed, even if they are already in the mempool. Useful for a gateway node.",
+      "default": ""
+    },
+    "maxuploadtarget": {
+      "name": "Max Upload Target",
+      "description": "Tries to keep outbound traffic under the given target (in MiB per 24h), 0 = no limit.",
+      "default": 0,
+      "min": 0
+    },
+    "maxtimeadjustment": {
+      "name": "Max Time Adjustment",
+      "description": "Maximum allowed median peer time offset adjustment in seconds. Local perspective of time may be influenced by peers forward or backward by this amount.",
+      "default": 4200,
+      "min": 0
+    },
+    "upnp": {
+      "name": "Universal Plug 'n Play",
+      "description": "Use UPnP to map the listening port. Requires support in your build.",
+      "default": 0
+    }
+  },
+  "mining": {
+    "section": "Mining",
+    "description": "Configure attributes of blocks that can be mined by this node.",
+    "blockmaxweight": {
+      "name": "Max Block Weight",
+      "description": "Set maximum BIP141 block weight.",
+      "default": 3996000
+    },
+    "blockmintxfee": {
+      "name": "Block Min Transaction Fee",
+      "description": "Set lowest fee rate (in BTG/kvB) for transactions to be included in block creation.",
+      "default": 1e-05,
+      "min": 0
+    },
+    "blockversion": {
+      "name": "Block Version",
+      "description": "Override block version to test forking scenarios.",
+      "default": ""
+    }
+  },
+  "rpc": {
+    "section": "RPC API",
+    "description": "Configure security and performance options for accessing the node's RPC interface.",
+    "deprecatedrpc": {
+      "name": "Enable Deprecated RPC Commands",
+      "description": {
+        "getpeerinfo_addnode": "Include the addnode field in getpeerinfo",
+        "banscore": "Include the peer ban score",
+        "whitelisted": "Include the whitelisted field in getpeerinfo"
+      },
+      "default": [],
+      "values": [
+        "getpeerinfo_addnode [getpeerinfo_addnode]",
+        "banscore [banscore]",
+        "whitelisted [whitelisted]"
+      ]
+    },
+    "server": {
+      "name": "Enable RPC Server",
+      "description": "Accept command line and JSON-RPC commands.",
+      "default": 0
+    },
+    "rest": {
+      "name": "Enable REST API",
+      "description": "Accept public REST requests.",
+      "default": 0
+    },
+    "rpcbind": {
+      "name": "Bind RPC Address",
+      "description": "Bind to given address to listen for JSON-RPC connections. This option is ignored unless -rpcallowip is also passed. Port is optional and overrides -rpcport. Use [host]:port notation for IPv6. This option can be specified multiple times. (default: 127.0.0.1 and ::1 i.e., localhost)",
+      "default": ""
+    },
+    "rpccookiefile": {
+      "name": "RPC Cookie Directory",
+      "description": "Location of the RPC auth cookie",
+      "default": ".cookie"
+    },
+    "rpcauth": {
+      "name": "RPC Auth",
+      "description": "Username and hashed password for JSON-RPC connections. The field <userpw> comes in the format: <USERNAME>:<SALT>$<HASH>. RPC clients connect using rpcuser=<USERNAME>/rpcpassword=<PASSWORD> arguments. You can generate this value at https://jlopp.github.io/bitcoin-core-rpc-auth-generator/. This option can be specified multiple times.",
+      "default": ""
+    },
+    "rpcport": {
+      "name": "RPC Port",
+      "description": "Listen for JSON-RPC connections on this port",
+      "default": 8332,
+      "min": 1,
+      "max": 65535
+    },
+    "rpcallowip": {
+      "name": "RPC Allow IP Address",
+      "description": "Allow JSON-RPC connections from specified source. Valid for <ip> are a single IP (e.g. 1.2.3.4), a network/netmask (e.g. 1.2.3.4/255.255.255.0) or a network/CIDR (e.g. 1.2.3.4/24). This option can be specified multiple times.",
+      "default": ""
+    },
+    "rpcwhitelistdefault": {
+      "name": "RPC Whitelist Default",
+      "description": "Sets default behavior for rpc whitelisting. Unless rpcwhitelistdefault is set to 0, if any -rpcwhitelist is set, the rpc server acts as if all rpc users are subject to empty-unless-otherwise-specified whitelists. If rpcwhitelistdefault is set to 1 and no -rpcwhitelist is set, rpc server acts as if all rpc users are subject to empty whitelists.",
+      "default": 0
+    },
+    "rpcwhitelist": {
+      "name": "RPC Whitelist",
+      "description": "Set a whitelist to filter incoming RPC calls for a specific user. The field <whitelist> comes in the format: <USERNAME>:<rpc 1>,<rpc 2>,...,<rpc n>. If multiple whitelists are set for a given user, they are set-intersected.",
+      "default": ""
+    },
+    "rpcthreads": {
+      "name": "RPC Threads",
+      "description": "Set the number of threads to service RPC calls",
+      "default": 4,
+      "min": 1
+    },
+    "rpcworkqueue": {
+      "name": "RPC Work Queue Size",
+      "description": "Set the depth of the work queue to service RPC calls",
+      "default": 16,
+      "min": 1
+    },
+    "rpcservertimeout": {
+      "name": "RPC Timeout",
+      "description": "Number of seconds after which an uncompleted RPC call will time out",
+      "default": 30,
+      "min": 1
+    },
+    "rpcserialversion": {
+      "name": "RPC Serialization",
+      "description": {
+        "0": "Return raw transaction or block hex with non-SegWit serialization.",
+        "1": "Return raw transaction or block hex with SegWit serialization."
+      },
+      "default": "1",
+      "values": [
+        "Non-SegWit [0]",
+        "SegWit [1]"
+      ]
+    }
+  },
+  "wallet": {
+    "section": "Wallet",
+    "description": "Configure behavior of the node's wallet.",
+    "addresstype": {
+      "name": "Address Type",
+      "description": {
+        "legacy": "Legacy",
+        "p2sh-segwit": "P2SH Wrapped SegWit",
+        "bech32": "Bech32"
+      },
+      "default": "bech32",
+      "values": [
+        "Legacy [legacy]",
+        "P2SH Wrapped SegWit [p2sh-segwit]",
+        "Bech32 [bech32]"
+      ]
+    },
+    "avoidpartialspends": {
+      "name": "Avoid Partial Spends",
+      "description": "Group outputs by address, selecting all or none, instead of selecting on a per-output basis. Improves privacy at expense of higher transaction fees.",
+      "default": 0
+    },
+    "changetype": {
+      "name": "Change Address Type",
+      "description": {
+        "legacy": "Legacy",
+        "p2sh-segwit": "P2SH Wrapped SegWit",
+        "bech32": "Bech32"
+      },
+      "default": "bech32",
+      "values": [
+        "Legacy [legacy]",
+        "P2SH Wrapped SegWit [p2sh-segwit]",
+        "Bech32 [bech32]"
+      ]
+    },
+    "disablewallet": {
+      "name": "Disable Wallet",
+      "description": "Do not load the wallet and disable wallet RPC calls.",
+      "default": 0
+    },
+    "keypool": {
+      "name": "Key Pool Size",
+      "description": "Set key pool size to <n>. Recommended to use a large number for high volume non-HD wallets.",
+      "default": 1000,
+      "min": 10
+    },
+    "fallbackfee": {
+      "name": "Fallback Transaction Fee",
+      "description": "Fee rate in BTG/kvB when estimates are unavailable. Zero disables the fallback.",
+      "default": 0,
+      "min": 0
+    },
+    "discardfee": {
+      "name": "Discard Change Fee",
+      "description": "The fee rate (in BTG/kvB) that indicates your tolerance for discarding change by adding it to the fee",
+      "default": 0.0001,
+      "min": 0
+    },
+    "maxapsfee": {
+      "name": "Max Avoid Partial Spend Fee",
+      "description": "Spend up to this amount in additional (absolute) fees (in BTG) if it allows the use of partial spend avoidance (default: 0.00)",
+      "default": 0.0,
+      "min": 0
+    },
+    "mintxfee": {
+      "name": "Min Transaction Fee",
+      "description": "Fee rates (in BTG/kvB) smaller than this are considered zero fee for transaction creation",
+      "default": 1e-05,
+      "min": 0
+    },
+    "spendzeroconfchange": {
+      "name": "Spend Unconfirmed Change",
+      "description": "Spend unconfirmed change when sending transactions.",
+      "default": 1
+    },
+    "txconfirmtarget": {
+      "name": "Transaction Fee Confirmation Target",
+      "description": "Target number of blocks until confirmation.",
+      "default": 6,
+      "min": 2,
+      "max": 25
+    },
+    "walletrbf": {
+      "name": "Enable Replace By Fee Transactions",
+      "description": "Send transactions with full-RBF opt-in enabled.",
+      "default": 0
+    },
+    "wallet": {
+      "name": "Wallet Path",
+      "description": "Specify wallet database path. Can be specified multiple times to load multiple wallets. Path is interpreted relative to <walletdir> if it is not absolute and will be created if it does not exist.",
+      "default": ""
+    },
+    "walletdir": {
+      "name": "Wallet Data Storage Location",
+      "description": "Absolute path to an existing wallet directory. Leave blank for Core’s network-specific default.",
+      "default": ""
+    },
+    "walletbroadcast": {
+      "name": "Broadcast Transactions",
+      "description": "Broadcast transactions created by the wallet.",
+      "default": 1
+    },
+    "walletnotify": {
+      "name": "Wallet Notification",
+      "description": "Execute command when a wallet transaction changes (%s in cmd is replaced by TxID)",
+      "default": ""
+    },
+    "walletrejectlongchains": {
+      "name": "Reject Long Transaction Chains",
+      "description": "Wallet will not create transactions that violate mempool chain limits.",
+      "default": 0
+    },
+    "paytxfee": {
+      "name": "Pay Transaction Fee",
+      "description": "Fee rate (in BTG/kvB) to add to transactions you send. Not recommended to set!",
+      "default": 0
+    },
+    "rescan": {
+      "name": "Rescan Wallet",
+      "description": "Rescan the blockchain for missing wallet transactions on startup. WARNING: very slow!",
+      "default": 0
+    },
+    "dblogsize": {
+      "name": "DB Log Size",
+      "description": "Flush wallet database activity from memory to disk log every <n> megabytes",
+      "default": 100
+    },
+    "flushwallet": {
+      "name": "Flush Wallet Automatically",
+      "description": "Run a thread to flush wallet periodically.",
+      "default": 1
+    },
+    "privdb": {
+      "name": "Private DB",
+      "description": "Set the DB_PRIVATE flag in the wallet db environment.",
+      "default": 1
+    }
+  },
+  "zeromq": {
+    "section": "ZeroMQ",
+    "description": "Options for handling notifications emitted via ZeroMQ.",
+    "zmqpubhashblock": {
+      "name": "Publish Block Hashes",
+      "description": "Enable publishing of block hashes to <address>.",
+      "default": ""
+    },
+    "zmqpubhashtx": {
+      "name": "Publish Transaction Hashes",
+      "description": "Enable publishing of transaction hashes to <address>.",
+      "default": ""
+    },
+    "zmqpubrawblock": {
+      "name": "Publish Raw Blocks",
+      "description": "Enable publishing of raw block hex to <address>.",
+      "default": ""
+    },
+    "zmqpubrawtx": {
+      "name": "Publish Raw Transactions",
+      "description": "Enable publishing of raw transaction hex to <address>.",
+      "default": ""
+    },
+    "zmqpubhashblockhwm": {
+      "name": "Publish Block Hashes High Water Mark",
+      "description": "Set publish hash block outbound message high water mark.",
+      "default": 1000
+    },
+    "zmqpubhashtxhwm": {
+      "name": "Publish Transaction Hashes High Water Mark",
+      "description": "Set publish hash transaction outbound message high water mark.",
+      "default": 1000
+    },
+    "zmqpubrawblockhwm": {
+      "name": "Publish Raw Blocks High Water Mark",
+      "description": "Set publish raw block outbound message high water mark.",
+      "default": 1000
+    },
+    "zmqpubrawtxhwm": {
+      "name": "Publish Raw Transactions High Water Mark",
+      "description": "Set publish raw transaction outbound message high water mark.",
+      "default": 1000
+    },
+    "zmqpubsequence": {
+      "name": "Publish Hash Block and Transaction Sequence",
+      "description": "Enable publish hash block and tx sequence in <address>.",
+      "default": ""
+    },
+    "zmqpubsequencehwm": {
+      "name": "Publish Hash Sequence Message High Water Mark",
+      "description": "Set publish hash sequence message high water mark.",
+      "default": 1000
+    }
+  }
+}

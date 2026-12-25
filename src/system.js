@@ -24,7 +24,7 @@ export function localPath (platform) {
       '%UserProfile%',
       'AppData',
       'Roaming',
-      'Bitcoin'
+      'BitcoinGold'
     ], platform);
   }
 
@@ -34,10 +34,8 @@ export function localPath (platform) {
 export function basePath (platform) {
   if (platform === 'Windows') {
     return joinPath([
-      '%UserProfile%',
-      'AppData',
-      'Roaming',
-      'Bitcoin'
+      '%APPDATA%',
+      'BitcoinGold'
     ], platform);
   }
 
@@ -46,12 +44,12 @@ export function basePath (platform) {
       '$HOME',
       'Library',
       'Application Support',
-      'Bitcoin'
+      'BitcoinGold'
     ], platform);
   }
 
   return joinPath([
     '~',
-    '.bitcoin'
+    '.bitcoingold'
   ], platform);
 }

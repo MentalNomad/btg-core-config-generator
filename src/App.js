@@ -1,194 +1,158 @@
-import React, { Component, Fragment } from 'react';
-import isEqual from 'lodash.isequal';
-
+import React, { Component } from 'react';
 import TopBar from './components/TopBar';
-import Modal from './components/Modal';
 import Editor from './components/Editor';
 import Preview from './components/Preview';
 import Presets from './components/Presets';
-
 import { detectPlatform } from './system';
-import data from './data.json';
+import data21 from './data21.json';
+import data31 from './data31.json';
+import { normalize, targetChain, validValue } from './config';
 
-function loadFromURL () {
-  const hash = window.location.hash;
-  if (!hash.startsWith('#config=')) {
-    return null;
-  }
-
-  try {
-    const config = hash.split('=')[1];
-    return JSON.parse(window.atob(config));
-  } catch (e) {
-    console.warn('Error parsing config from URL: ', e);
-    return null;
-  }
+const schemas = { 21: data21, 31: data31 };
+export function generateDefaults (data) {
+  const defaults = {};
+  Object.keys(data).forEach(section => {
+    defaults[section] = {};
+    Object.keys(data[section]).forEach(key => {
+      const item = data[section][key];
+      if (item && typeof item === 'object' && item.default !== undefined) defaults[section][key] = item.default;
+    });
+  });
+  defaults.__internal.platform = detectPlatform();
+  defaults.__internal.enabled = {};
+  return defaults;
 }
 
-function loadFromLocalStorage () {
+function load () {
   try {
-    return JSON.parse(window.localStorage.getItem('last-config'));
-  } catch (e) {
-    window.localStorage.setItem('last-config', null);
-    return null;
-  }
-}
-
-function loadSettings () {
-  const defaultSettings = generateDefaults(data);
-  try {
-    let settings = loadFromLocalStorage();
-    const url = loadFromURL();
-    if (settings && url) {
-      const diff = JSON.stringify(settings) !== JSON.stringify(url);
-      if (diff && window.confirm('Detected config in URL. Do you want to override your current config?')) {
-        settings = null;
-      }
-    }
-    if (!settings && url) {
-      settings = url;
-    }
-    if (settings && typeof settings === 'object') {
-      // make sure the sections are always created
-      const errors = [];
-      Object.keys(defaultSettings).forEach(key => {
-        settings[key] = settings[key] || {};
-        Object.keys(defaultSettings[key]).forEach(prop => {
-          let settingsValue = settings[key][prop];
-          let defaultSettingsValue = defaultSettings[key][prop];
-          if (settingsValue === undefined) {
-            settings[key][prop] = defaultSettingsValue;
-          } else if (typeof settingsValue !== typeof defaultSettingsValue) {
-            errors.push({
-              section: key,
-              prop,
-              value: settingsValue,
-              type: typeof settingsValue,
-              expected: typeof defaultSettingsValue});
-            console.error(`Incorrect type for config item ${key}.${prop} with value ${JSON.stringify(settingsValue)} (found ${typeof settingsValue}, expected ${typeof defaultSettingsValue})`);
-            settings[key][prop] = defaultSettingsValue;
+    const hash = window.location.hash;
+    const fromLink = hash.startsWith('#config=');
+    const stored = fromLink
+      ? window.atob(hash.slice(8))
+      : window.localStorage && (window.localStorage.getItem('btg-config-v2') || window.localStorage.getItem('last-config'));
+    // The wrapper keys are ASCII. Legacy btoa links store Latin-1 directly,
+    // even when a pair of bytes happens to form a valid UTF-8 character.
+    let saved = stored && JSON.parse(stored);
+    const legacy = saved && !saved.version && !saved.settings;
+    if (legacy) saved = { version: '21', settings: saved };
+    else if (fromLink && saved) saved = JSON.parse(decodeURIComponent(escape(stored)));
+    if (saved && Object.hasOwn(schemas, saved.version) && saved.settings) {
+      const defaults = generateDefaults(schemas[saved.version]);
+      const enabled = {};
+      const included = (section, key) => legacy || saved.settings.__internal?.enabled?.[section + '.' + key];
+      Object.keys(defaults).forEach(section => {
+        if (section === '__internal') return;
+        Object.keys(defaults[section]).forEach(key => {
+          // Earlier generators put the chain and version bits under Debug.
+          let source = section;
+          if (section === 'chain' && ['chain', 'vbparams'].includes(key) &&
+              (saved.settings.chain?.[key] === undefined || !included(section, key))) source = 'debug';
+          let value = saved.settings[source]?.[key];
+          if (['port', 'rpcport', 'dropmessagestest'].includes(key) && typeof value === 'string' && /^\d+$/.test(value)) value = Number(value);
+          if (key === 'connect' && value === 0) value = '0';
+          const valid = validValue(schemas[saved.version][section][key], value);
+          if (valid && included(source, key)) {
+            defaults[section][key] = value;
+            enabled[section + '.' + key] = true;
           }
         });
       });
-      return {settings, errors};
-    }
-  } catch (e) {
-    console.warn(e);
-  }
-
-  return {settings: defaultSettings, errors: []};
-}
-
-function saveSettings (settings) {
-  const defaultSettings = generateDefaults(data);
-  const cloned = JSON.parse(JSON.stringify(settings));
-
-  Object.keys(defaultSettings).forEach(section => {
-    Object.keys(defaultSettings[section]).forEach(prop => {
-      if (isEqual(cloned[section][prop], defaultSettings[section][prop])) {
-        delete cloned[section][prop];
+      const platform = saved.settings.__internal && saved.settings.__internal.platform;
+      if (['Windows', 'Mac OS', 'Linux'].indexOf(platform) !== -1) defaults.__internal.platform = platform;
+      defaults.__internal.enabled = enabled;
+      // Older links offered separate flags, including duplicates under Debug.
+      for (const key of ['regtest', 'signet', 'testnet']) {
+        if (enabled['chain.chain']) break;
+        if (['chain', 'debug'].some(s => saved.settings[s]?.[key] === 1 && included(s, key))) {
+          defaults.chain.chain = key === 'testnet' ? 'test' : key;
+          enabled['chain.chain'] = true;
+        }
       }
-    });
-
-    if (Object.keys(cloned[section]).length === 0) {
-      delete cloned[section];
+      return { version: saved.version, settings: normalize(saved.version, defaults) };
     }
-  });
-
-  const json = JSON.stringify(cloned);
-  try {
-    window.localStorage.setItem('last-config', json);
-    window.location.hash = 'config=' + window.btoa(json);
-  } catch (e) {
-  }
+  } catch (e) { console.warn('Could not load saved configuration', e); }
+  return { version: '21', settings: generateDefaults(data21) };
 }
 
 class App extends Component {
-  constructor (props) {
-    super(props);
+  constructor (props) { super(props); this.state = { ...load(), preset: undefined }; }
 
-    const {settings, errors} = loadSettings();
-
-    let modal;
-    if (!errors.length) {
-      modal = {visible: false};
-    } else {
-      let lis = errors.map(({section, prop, value, type, expected}, i) =>
-        (<li key={i}><em>{section}.{prop}</em> has value <em>{JSON.stringify(value)}</em> of type <em>{type}</em>; expected type <em>{expected}</em></li>));
-      modal = {
-        visible: true,
-        title: 'Warning',
-        content: (
-          <Fragment>
-            <p>{lis.length > 1 ? 'Some items' : 'An item'} couldn't be parsed from the loaded config:</p>
-            <ul>{lis}</ul>
-          </Fragment>
-        )
-      };
-    }
-
-    this.state = {
-      preset: undefined,
-      settings,
-      defaults: generateDefaults(data),
-      modal
-    };
+  // Material Design Lite only scans on window load. React may mount later,
+  // and switching BTG versions or networks adds new controls.
+  componentDidMount () {
+    window.componentHandler?.upgradeDom();
   }
 
-  handleChange = (settings) => {
-    saveSettings(settings);
-    this.setState({
-      preset: undefined,
-      settings
-    });
+  componentDidUpdate (prevProps, prevState) {
+    if (!window.componentHandler) return;
+    const { settings, version } = this.state;
+    if (version !== prevState.version || targetChain(settings) !== targetChain(prevState.settings) ||
+        settings.__internal.platform !== prevState.settings.__internal.platform) {
+      window.componentHandler.upgradeDom();
+    }
+    for (const label of document.querySelectorAll('.mdl-js-switch')) {
+      label.MaterialSwitch?.checkToggleState();
+    }
+  }
+
+  save = (version, settings) => {
+    normalize(version, settings);
+    const { enabled } = settings.__internal;
+    const selected = { __internal: { platform: settings.__internal.platform, enabled: {} } };
+    for (const [field, included] of Object.entries(enabled)) {
+      if (!included) continue;
+      const [section, key] = field.split('.');
+      if (!selected[section]) selected[section] = {};
+      selected[section][key] = settings[section][key];
+      selected.__internal.enabled[field] = true;
+    }
+    const json = JSON.stringify({ version, settings: selected });
+    try {
+      if (window.localStorage) window.localStorage.setItem('btg-config-v2', json);
+      window.history.replaceState(null, '', '#config=' + window.btoa(unescape(encodeURIComponent(json))));
+    } catch (e) { console.warn('Could not save configuration', e); }
   };
 
-  handlePreset = (preset, settings) => {
-    saveSettings(settings);
-    this.setState({
-      preset,
-      settings
-    });
+  handleChange = settings => { this.save(this.state.version, settings); this.setState({ settings, preset: undefined }); };
+  handlePreset = (preset, settings, values) => {
+    settings.__internal.platform = this.state.settings.__internal.platform;
+    settings.__internal.enabled = {};
+    Object.keys(values).forEach(s => Object.keys(values[s]).forEach(k => {
+      if (settings[s] && Object.hasOwn(settings[s], k)) settings.__internal.enabled[s + '.' + k] = true;
+    }));
+    this.save(this.state.version, settings); this.setState({ settings, preset });
+  };
+
+  handleVersionChange = event => {
+    const version = event.target.value;
+    if (version === this.state.version) return;
+    const settings = generateDefaults(schemas[version]);
+    settings.__internal.platform = this.state.settings.__internal.platform;
+    this.save(version, settings); this.setState({ version, settings, preset: undefined });
   };
 
   render () {
-    const {settings, defaults, preset, modal} = this.state;
-
+    const { version, settings, preset } = this.state;
+    const data = schemas[version];
+    const defaults = generateDefaults(data);
     return (
       <div className='mdl-layout mdl-js-layout mdl-layout--fixed-header'>
         <TopBar />
         <main className='mdl-layout__content'>
           <div className='mdl-grid'>
-            <div className='mdl-cell mdl-cell--8-col mdl-cell--12-col-tablet'>
-              <Editor settings={settings} onChange={this.handleChange} />
+            <div className='mdl-cell mdl-cell--12-col'>
+              <label htmlFor='version'>BTG Core version </label>
+              <select id='version' value={version} onChange={this.handleVersionChange}><option value='21'>21 (0.21.3 candidate)</option><option value='31'>31 (31.3 preview)</option></select>
+              <p>Switching versions clears your selections. Choose a network under Chain Selection. Unchecked settings use your node’s own defaults.</p>
+              <p>Based on <a href='https://github.com/jlopp/bitcoin-core-config-generator'>Jameson Lopp’s Bitcoin Core Config Generator</a> and its contributors.</p>
+              <p>Settings are saved in this browser and embedded in the share link. Treat links containing authentication details as sensitive.</p>
             </div>
-            <div className='mdl-cell mdl-cell--4-col mdl-cell--12-col-tablet'>
-              <Presets preset={preset} defaults={defaults} onChange={this.handlePreset} />
-              <Preview settings={settings} defaults={defaults} />
-            </div>
+            <div className='mdl-cell mdl-cell--8-col mdl-cell--12-col-tablet'><Editor settings={settings} data={data} onChange={this.handleChange} /></div>
+            <div className='mdl-cell mdl-cell--4-col mdl-cell--12-col-tablet'><Presets preset={preset} defaults={defaults} onChange={this.handlePreset} /><Preview settings={settings} defaults={defaults} data={data} version={version} /></div>
           </div>
         </main>
-        <Modal title={modal.title} isOpen={modal.visible} onClose={() => this.setState({modal: {visible: false}})}>
-          {modal.content}
-        </Modal>
       </div>
     );
   }
 }
-
-function generateDefaults (settings) {
-  const defaults = Object.keys(settings).reduce((data, section) => {
-    data[section] = Object.keys(settings[section])
-      .filter(key => settings[section][key].default !== undefined)
-      .reduce((d, key) => {
-        d[key] = settings[section][key].default;
-        return d;
-      }, {});
-    return data;
-  }, {});
-
-  defaults.__internal.platform = detectPlatform();
-  return defaults;
-}
-
 export default App;
